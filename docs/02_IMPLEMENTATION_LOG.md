@@ -54,6 +54,34 @@
 
 ## Work session log
 
+### 2026-11-26 — Fix Booking Tracking Persistence
+- **Editor/tool:** Antigravity (Gemini 3.8 Flash)
+- **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
+- **Starting commit:** `c3a9b11`
+- **Issue Investigated:** User reported that after submitting a booking, reloading the page caused booking tracking information to disappear.
+- **Root Cause Determination:**
+  1. Verified that bookings **do** persist in MongoDB Atlas (reproduced and queried via `findBookingByReference()`). No data loss occurs on the backend.
+  2. On the homepage (`/`), submitting a booking displayed the reference inside a modal over `/`, but the URL remained `/`. Refreshing the page reloaded `/`, resetting React modal state.
+  3. On the `/track` page, looking up a reference updated local component state but did not synchronize the URL query string (`window.history.replaceState`), causing a browser refresh (F5) to clear the search input.
+  4. Closing the modal or navigating away provided no persistent link to resume tracking.
+- **Smallest Safe Implementation:**
+  1. `BookingForm.tsx`: On successful submission, saves only the non-sensitive booking reference (`NMC-XXXX-XXXX`) to `localStorage` key `nearme_last_booking_ref`. Never stores patient name, phone number, or notes.
+  2. `track/page.tsx`:
+     - Synchronizes URL on lookup using `window.history.replaceState({}, '', `/track?ref=${reference}`)` so browser refresh (F5) preserves tracking info.
+     - Automatically restores and retrieves the booking on page load if `?ref=` is present in the URL or if a recent reference exists in `localStorage`.
+     - Always queries live database status via `fetchBookingByReference()` (never relies on stale cached state).
+     - Added a "Clear reference" button to allow users to reset their saved reference.
+     - Displays controlled validation errors for malformed or missing references.
+  3. `page.tsx`: Added a subtle recent appointment banner below search if a booking reference exists in `localStorage`, linking directly to `/track?ref=...`.
+- **Verification:**
+  - Tested Atlas persistence after simulated refresh.
+  - Tested URL sync and direct navigation (`/track?ref=NMC-XXXX-XXXX`).
+  - Tested missing reference and invalid format handling.
+  - `npx jest`: 17/17 tests PASS across 2 suites.
+  - `npx tsc --noEmit` in backend: PASS (0 errors).
+  - `npm run lint` in frontend: PASS (0 errors, 0 warnings).
+  - `npm run build` in frontend: PASS (5/5 static pages generated).
+
 ### 2026-11-26 — Pre-Deployment Audit & Geolocation Enhancement
 - **Editor/tool:** Antigravity (Gemini 3.8 Flash)
 - **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant

@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { fetchBookingByReference } from '@/lib/api';
 import { PublicBookingTracking } from '@/types';
 
 const REFERENCE_REGEX = /^NMC-[0-9A-F]{4}-[0-9A-F]{4}$/i;
+const STORAGE_KEY = 'nearme_last_booking_ref';
 
 const STATUS_INFO: Record<string, { label: string; colour: string; description: string }> = {
   requested: {
@@ -57,19 +58,17 @@ function TrackPageContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [booking, setBooking] = useState<PublicBookingTracking | null>(null);
+  const [loadedFromStorage, setLoadedFromStorage] = useState(false);
 
-  // Auto-lookup when a valid ref is in URL params on first load
-  useEffect(() => {
-    if (initialRef && REFERENCE_REGEX.test(initialRef)) {
-      handleLookup(initialRef.toUpperCase());
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  async function handleLookup(ref?: string) {
+  const handleLookup = useCallback(async (ref?: string) => {
     const reference = (ref ?? input).trim().toUpperCase();
     setError('');
     setBooking(null);
+
+    if (!reference) {
+      setError('Please enter a booking reference.');
+      return;
+    }
 
     if (!REFERENCE_REGEX.test(reference)) {
       setError('Please enter a valid booking reference in the format NMC-XXXX-XXXX.');
@@ -78,15 +77,61 @@ function TrackPageContent() {
 
     setLoading(true);
     try {
+      // Always fetch latest status directly from backend API
       const result = await fetchBookingByReference(reference);
       setBooking(result.data);
+
+      // Persist reference in URL so refreshing (F5) preserves tracking info
+      if (typeof window !== 'undefined') {
+        const newUrl = `${window.location.pathname}?ref=${encodeURIComponent(reference)}`;
+        window.history.replaceState({ ...window.history.state, as: newUrl, url: newUrl }, '', newUrl);
+
+        // Persist only non-sensitive reference token in browser storage
+        try {
+          localStorage.setItem(STORAGE_KEY, reference);
+        } catch {
+          // Ignore private browsing storage quota issues
+        }
+      }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Booking not found.';
       setError(msg);
     } finally {
       setLoading(false);
     }
-  }
+  }, [input]);
+
+  // Initial load: prefer URL query param, then fallback to stored reference
+  useEffect(() => {
+    if (initialRef && REFERENCE_REGEX.test(initialRef)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      handleLookup(initialRef.toUpperCase());
+    } else if (!initialRef && typeof window !== 'undefined') {
+      try {
+        const storedRef = localStorage.getItem(STORAGE_KEY);
+        if (storedRef && REFERENCE_REGEX.test(storedRef)) {
+          setInput(storedRef);
+          setLoadedFromStorage(true);
+          handleLookup(storedRef);
+        }
+      } catch {
+        // Ignore storage access error
+      }
+    }
+  }, [initialRef, handleLookup]);
+
+  const handleClear = () => {
+    setInput('');
+    setBooking(null);
+    setError('');
+    setLoadedFromStorage(false);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        window.history.replaceState({}, '', window.location.pathname);
+      } catch {}
+    }
+  };
 
   const statusInfo = booking ? (STATUS_INFO[booking.status] ?? STATUS_INFO.requested) : null;
 
@@ -97,7 +142,7 @@ function TrackPageContent() {
         <div className="max-w-2xl mx-auto">
           <h1 className="text-2xl sm:text-3xl font-bold mb-1">Track Your Appointment</h1>
           <p className="text-white/70 text-sm">
-            Enter your booking reference to check the status of your appointment request.
+            Enter your booking reference to check the live status of your appointment request.
           </p>
         </div>
       </div>
@@ -105,9 +150,20 @@ function TrackPageContent() {
       <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
         {/* Reference input */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-          <label className="block text-sm font-medium text-gray-700" htmlFor="bookingRef">
-            Booking Reference
-          </label>
+          <div className="flex justify-between items-center">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="bookingRef">
+              Booking Reference
+            </label>
+            {(booking || input) && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="text-xs text-gray-400 hover:text-gray-600 underline"
+              >
+                Clear reference
+              </button>
+            )}
+          </div>
           <div className="flex gap-3">
             <input
               id="bookingRef"
@@ -120,6 +176,7 @@ function TrackPageContent() {
                 setInput(e.target.value.toUpperCase());
                 setError('');
                 setBooking(null);
+                setLoadedFromStorage(false);
               }}
               onKeyDown={e => { if (e.key === 'Enter') handleLookup(); }}
               aria-describedby={error ? 'ref-error' : undefined}
@@ -133,6 +190,13 @@ function TrackPageContent() {
               {loading ? 'Checking…' : 'Track'}
             </button>
           </div>
+
+          {loadedFromStorage && booking && (
+            <p className="text-xs text-teal-700 bg-teal-50 border border-teal-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
+              <span>Showing your recent booking request saved in this browser.</span>
+            </p>
+          )}
+
           {error && (
             <p id="ref-error" className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3">
               {error}

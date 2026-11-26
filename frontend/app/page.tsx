@@ -1,5 +1,6 @@
 'use client';
 import { useState, useCallback, useEffect } from 'react';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import SearchForm, { SearchParams } from '@/components/SearchForm';
 import ClinicCard from '@/components/ClinicCard';
@@ -17,6 +18,19 @@ export default function Home() {
   const [searched, setSearched] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
   const [lastQuery, setLastQuery] = useState<SearchParams>({ location: '', service: '' });
+  const [recentBookingRef, setRecentBookingRef] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const ref = localStorage.getItem('nearme_last_booking_ref');
+      if (ref && /^NMC-[0-9A-F]{4}-[0-9A-F]{4}$/i.test(ref)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setRecentBookingRef(ref);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
 
   const loadClinics = useCallback(async (params: SearchParams) => {
     setLoading(true);
@@ -91,6 +105,17 @@ export default function Home() {
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl max-w-3xl mx-auto">
               <SearchForm onSearch={loadClinics} loading={loading} />
             </div>
+            {recentBookingRef && (
+              <div className="mt-4 text-xs text-slate-300">
+                <span>Recent appointment request: </span>
+                <Link
+                  href={`/track?ref=${encodeURIComponent(recentBookingRef)}`}
+                  className="font-mono text-[#00C2A8] underline hover:text-white ml-1 font-semibold"
+                >
+                  {recentBookingRef} (Track Live Status →)
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 

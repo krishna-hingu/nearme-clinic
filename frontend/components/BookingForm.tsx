@@ -53,6 +53,13 @@ export default function BookingForm({ clinic, onClose }: Props) {
     try {
       const result: BookingResponse = await postBooking({ clinicId: clinic._id, ...form });
       setBooking(result);
+      if (typeof window !== 'undefined' && result.data?.bookingReference) {
+        try {
+          localStorage.setItem('nearme_last_booking_ref', result.data.bookingReference);
+        } catch {
+          // Ignore storage restrictions
+        }
+      }
       setStep('success');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Booking failed. Please try again.';
