@@ -225,9 +225,9 @@ export default function BookingForm({ clinic, onClose }: Props) {
                 <p className="text-gray-500 text-sm">The clinic has received your appointment request.</p>
               </div>
               <div className="bg-[#E0FAF7] border border-[#B3F3EC] rounded-xl p-4 text-left space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-500">Booking ID:</span>
-                  <span className="font-mono font-semibold text-[#00A891]">{booking.data.bookingId}</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-500">Booking Ref:</span>
+                  <span className="font-mono font-semibold text-[#00A891] tracking-wide">{booking.data.bookingReference}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Status:</span>
@@ -246,13 +246,24 @@ export default function BookingForm({ clinic, onClose }: Props) {
                   <span className="font-medium text-slate-800">{booking.data.appointmentDate}</span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="btn-primary w-full"
-              >
-                Done
-              </button>
+              <p className="text-xs text-gray-500 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                Save your booking reference <strong>{booking.data.bookingReference}</strong> — you&apos;ll need it to track your appointment status.
+              </p>
+              <div className="flex flex-col gap-2">
+                <a
+                  href={`/track?ref=${encodeURIComponent(booking.data.bookingReference)}`}
+                  className="btn-primary w-full text-center"
+                >
+                  Track Your Appointment →
+                </a>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="btn-secondary w-full"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -32,7 +32,7 @@ export interface BookingPayload {
 export interface BookingResponse {
   success: boolean;
   data: {
-    bookingId: string;
+    bookingReference: string;
     status: string;
     clinicName: string;
     service: string;
@@ -40,6 +40,15 @@ export interface BookingResponse {
     patientName: string;
   };
   message: string;
+}
+
+export interface PublicBookingTracking {
+  bookingReference: string;
+  clinicName: string;
+  service: string;
+  appointmentDate: string;
+  status: string;
+  createdAt: string;
 }
 
 export interface ChatResponse {

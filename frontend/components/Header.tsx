@@ -68,6 +68,12 @@ export default function Header() {
             >
               AI Assistant
             </a>
+            <Link
+              href="/track"
+              className="hover:text-[#00C2A8] transition-colors focus:outline-none focus:ring-2 focus:ring-[#00C2A8] rounded px-2 py-1"
+            >
+              Track Booking
+            </Link>
           </nav>
 
           {/* Mobile Hamburger Button (< 768px) */}
@@ -131,6 +137,13 @@ export default function Header() {
           >
             AI Assistant
           </a>
+          <Link
+            href="/track"
+            onClick={handleLinkClick}
+            className="block px-3 py-2.5 rounded-lg text-base font-medium text-white hover:bg-white/10 hover:text-[#00C2A8] focus:outline-none focus:ring-2 focus:ring-[#00C2A8] transition-colors"
+          >
+            Track Booking
+          </Link>
         </div>
       )}
     </header>

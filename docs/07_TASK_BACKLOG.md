@@ -86,17 +86,20 @@
 
 ### P5-01 Select provider/model
 - Status: TESTED — PASSED
-- Google Gemini 1.5 Flash adapter with local grounded fallback and medical safety gate.
+- Google Gemini 2.5 Flash configured via `GEMINI_MODEL` with `@google/generative-ai` SDK. Safe error categorisation (503, 429, 401/403, 404) without secret leakage, automatic fallback to grounded keyword search, and medical boundary safety gate.
 
 ### P5-02 Grounded clinic search & conversation
 - Status: TESTED — PASSED
-- Tested in `api.test.ts`. Medical diagnosis query rejected and redirected safely.
+- Tested in `api.test.ts`. Medical diagnosis query rejected and redirected safely. Valid clinic discovery queries handled and grounded in real database clinic records.
 
 ## Phase 6 — Booking integration
 
-### P6-01 Connect booking UI/API
+### P6-01 Connect booking UI/API & Tracking
 - Status: TESTED — PASSED
-- Booking modal calls `POST /api/bookings` and displays confirmed server `bookingId`.
+- Multi-step booking form calls `POST /api/bookings` and generates unguessable reference `NMC-XXXX-XXXX` with status `requested`.
+- Public rate-limited tracking API `GET /api/bookings/:reference` implemented with PII exclusion (phone, notes, patient name omitted).
+- Responsive `/track` page in Next.js enables status tracking by URL parameter (`?ref=...`) and manual input, with status guidance and links back to clinic search.
+- "Track Booking" navigation link added to desktop and mobile navigation header.
 
 ## Phase 7–9 — Deployment & Production Quality
 

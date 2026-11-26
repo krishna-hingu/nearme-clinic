@@ -37,6 +37,15 @@ export async function postBooking(payload: {
   return data;
 }
 
+export async function fetchBookingByReference(reference: string) {
+  const res = await fetch(`${API_URL}/api/bookings/${encodeURIComponent(reference)}`, {
+    cache: 'no-store',
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Booking not found');
+  return data;
+}
+
 export async function sendChatMessage(message: string) {
   const res = await fetch(`${API_URL}/api/ai/chat`, {
     method: 'POST',

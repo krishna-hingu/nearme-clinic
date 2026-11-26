@@ -3,6 +3,7 @@ import mongoose, { Document, Schema } from 'mongoose';
 export type BookingStatus = 'requested' | 'accepted' | 'rejected' | 'cancelled' | 'completed';
 
 export interface IBooking extends Document {
+  bookingReference: string;
   clinicId: mongoose.Types.ObjectId;
   clinicName: string;
   patientName: string;
@@ -17,6 +18,7 @@ export interface IBooking extends Document {
 
 const BookingSchema = new Schema<IBooking>(
   {
+    bookingReference: { type: String, required: true, unique: true },
     clinicId: { type: Schema.Types.ObjectId, ref: 'Clinic', required: true },
     clinicName: { type: String, required: true },
     patientName: { type: String, required: true, trim: true },

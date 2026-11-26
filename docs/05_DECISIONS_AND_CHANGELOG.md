@@ -36,7 +36,33 @@
 - **Decision:** Pin `@types/express-serve-static-core` to `4.19.6` via `npm install --save-dev -E`.
 - **Consequences:** TypeScript compiles with zero errors.
 
+### ADR-007 — Gemini model selection and error categorization
+- **Status:** ACCEPTED
+- **Context:** The deprecated `gemini-1.5-flash` model returns 404 for newly provisioned Gemini API keys. In addition, cloud AI providers may encounter transient 503 high demand or 429 rate limits.
+- **Decision:** Use `GEMINI_MODEL` environment variable defaulting to `gemini-2.5-flash`. Maintain the `@google/generative-ai` SDK. Categorize errors into clear, secret-safe log messages (503, 429, 401/403, 404) and automatically fall back to local grounded search so user experience is never broken.
+- **Consequences:** Compatible with current Google Gemini API infrastructure; no secret leakage in logs; seamless fallback continuity.
+
+### ADR-008 — Unguessable booking reference format and PII exclusion in public tracking
+- **Status:** ACCEPTED
+- **Context:** Exposing internal MongoDB ObjectIds (`_id`) as booking references makes IDs guessable or enumerable and leaks database implementation details. Exposing patient phone numbers, full names, or consultation notes on a public lookup route would violate patient privacy.
+- **Decision:** Generate an unguessable booking reference in format `NMC-XXXX-XXXX` (using 16 bits of cryptographic entropy per segment) indexed uniquely in MongoDB. Implement public tracking route `GET /api/bookings/:reference` with dedicated rate limiter (20 req/min) and project only non-sensitive fields (`bookingReference`, `clinicName`, `service`, `appointmentDate`, `status`, `createdAt`). Explicitly exclude `phone`, `patientName`, and `notes`.
+- **Consequences:** Secure, professional tracking experience without requiring user accounts or risking patient data leakage.
+
 ## Changelog
+
+### 2026-11-26 — Task 2: Gemini API Integration + Booking Tracking
+- Connected real Google Gemini API using `gemini-2.5-flash` with safe error categorisation and automatic fallback.
+- Added `GEMINI_MODEL` to backend env schema and `.env.example`.
+- Implemented secure `NMC-XXXX-XXXX` booking reference generation with unique database index.
+- Added public rate-limited `GET /api/bookings/:reference` tracking endpoint with strict PII projection.
+- Built responsive `/track` page in Next.js with status explanation badges, auto-lookup from URL params, and manual search.
+- Updated `BookingForm` success screen with direct tracking button and booking reference display.
+- Added "Track Booking" navigation link to desktop header and mobile menu dropdown.
+- Expanded automated test suite from 13 to 17 tests, covering reference validation, tracking responses, PII exclusion, and AI query processing. All 17 tests passing.
+
+### 2026-11-26 — Task 1: Improve Mobile Header Responsiveness
+- Implemented responsive hamburger navigation header in `frontend/components/Header.tsx` preserving desktop layout.
+- Added ARIA attributes, keyboard accessibility, window resize listener, and link-selection auto-collapse.
 
 ### 2026-11-26 — MVP Implementation & Verification
 - Initialized Git repository with comprehensive `.gitignore` ensuring `.env` files and `node_modules` are excluded.

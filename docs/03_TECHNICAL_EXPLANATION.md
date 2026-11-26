@@ -8,7 +8,10 @@
 
 ## 1. Current implementation status
 
-The core MVP of **NearMe Clinic** is fully implemented and tested. Both the frontend (Next.js 16 + React 19 + Tailwind v4) and backend (Node.js + Express + TypeScript + Mongoose + Zod) are built and validated with automated tests.
+The core MVP and Task 2 enhancements of **NearMe Clinic** are fully implemented and tested:
+- **Frontend:** Next.js 16 + React 19 + Tailwind v4 with responsive header, clinic search, AI assistant panel, multi-step booking modal, and dedicated `/track` appointment status tracking page.
+- **Backend:** Node.js + Express + TypeScript + Mongoose + Zod with Gemini 2.5 Flash AI integration, secure `NMC-XXXX-XXXX` booking reference generation, public rate-limited tracking API with strict PII exclusion, and automated tests.
+- **Database:** Live MongoDB Atlas cluster (`nearme-clinic-cluster`) with 10 seeded clinics, tested and verified.
 
 ---
 
@@ -16,9 +19,10 @@ The core MVP of **NearMe Clinic** is fully implemented and tested. Both the fron
 
 NearMe Clinic is a clinic discovery and appointment booking web application:
 1. **Discovery:** Visitors can search clinics by location (e.g. "Pune", "Mumbai", "Pimpri") and medical service (e.g. "Dental", "Eye", "Cardiology").
-2. **AI Assistant:** A conversational assistant helps users find clinics. It is strictly grounded in the database and guarded by medical boundary checks (it explicitly refuses to diagnose diseases or prescribe medication, directing users to medical professionals).
-3. **Appointment Booking:** Visitors can select a clinic, choose an offered service, enter their details, review the request, and submit it. The backend persists the request with status `requested`.
-4. **Honest UX:** The interface never falsely claims an appointment is "confirmed" before the clinic actually confirms it.
+2. **AI Assistant:** A conversational assistant powered by Google Gemini 2.5 Flash helps users find clinics. It is strictly grounded in the database and guarded by medical boundary checks (it explicitly refuses to diagnose diseases or prescribe medication, directing users to medical professionals). If the Gemini API experiences high demand (503) or rate limits (429), it automatically falls back to grounded local search without service disruption.
+3. **Appointment Booking:** Visitors can select a clinic, choose an offered service, enter their details, review the request, and submit it. The backend persists the request with status `requested` and returns an unguessable booking reference in format `NMC-XXXX-XXXX`.
+4. **Booking Tracking:** Patients can check the status of their booking at any time via `/track?ref=NMC-XXXX-XXXX` or by entering their reference manually. Public tracking endpoints never expose patient phone numbers, names, or private notes.
+5. **Honest UX:** The interface never falsely claims an appointment is "confirmed" before the clinic actually confirms it.
 
 ---
 

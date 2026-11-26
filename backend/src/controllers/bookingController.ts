@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { createBookingSchema } from '../validators/bookingValidators';
 import { findClinicById } from '../repositories/clinicRepository';
-import { createBooking } from '../repositories/bookingRepository';
+import { createBooking, findBookingByReference } from '../repositories/bookingRepository';
 
 export async function postBooking(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -42,6 +42,30 @@ export async function postBooking(req: Request, res: Response, next: NextFunctio
       data: booking,
       message: 'Booking request submitted. The clinic will confirm your appointment.',
     });
+  } catch (error) {
+    next(error);
+  }
+}
+
+const REFERENCE_REGEX = /^NMC-[0-9A-F]{4}-[0-9A-F]{4}$/;
+
+export async function getBookingByReference(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const { reference } = req.params;
+
+    if (!REFERENCE_REGEX.test(reference)) {
+      res.status(400).json({ success: false, error: 'Invalid booking reference format. Expected NMC-XXXX-XXXX.' });
+      return;
+    }
+
+    const booking = await findBookingByReference(reference);
+
+    if (!booking) {
+      res.status(404).json({ success: false, error: 'Booking not found. Please check your reference.' });
+      return;
+    }
+
+    res.json({ success: true, data: booking });
   } catch (error) {
     next(error);
   }

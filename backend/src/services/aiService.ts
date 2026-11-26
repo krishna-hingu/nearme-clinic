@@ -39,8 +39,20 @@ export async function processChat(message: string): Promise<ChatResponse> {
   if (env.GEMINI_API_KEY) {
     try {
       return await processWithGemini(message);
-    } catch (error) {
-      console.error('Gemini API error, falling back to basic search:', error);
+    } catch (error: unknown) {
+      const errMsg = error instanceof Error ? error.message : String(error);
+      // Categorise the error without leaking key or stack trace
+      if (errMsg.includes('503') || errMsg.includes('overloaded') || errMsg.includes('high demand')) {
+        console.error('Gemini API: service temporarily unavailable (503). Falling back to basic search.');
+      } else if (errMsg.includes('429') || errMsg.includes('quota') || errMsg.includes('rate')) {
+        console.error('Gemini API: rate limit or quota exceeded (429). Falling back to basic search.');
+      } else if (errMsg.includes('401') || errMsg.includes('403') || errMsg.includes('API_KEY')) {
+        console.error('Gemini API: authentication or permission error. Check GEMINI_API_KEY configuration.');
+      } else if (errMsg.includes('404') || errMsg.includes('not found')) {
+        console.error(`Gemini API: model not found. Check GEMINI_MODEL configuration (current: ${env.GEMINI_MODEL}).`);
+      } else {
+        console.error('Gemini API error, falling back to basic search.');
+      }
     }
   }
 
@@ -97,7 +109,8 @@ async function basicSearch(message: string): Promise<ChatResponse> {
 async function processWithGemini(message: string): Promise<ChatResponse> {
   const { GoogleGenerativeAI } = await import('@google/generative-ai');
   const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY as string);
-  const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  const modelName = env.GEMINI_MODEL;
+  const model = genAI.getGenerativeModel({ model: modelName });
 
   const lower = message.toLowerCase();
   let location: string | undefined;
@@ -115,8 +128,8 @@ async function processWithGemini(message: string): Promise<ChatResponse> {
 
   const clinicContext = clinics.length > 0
     ? `Available clinics from our database:\n${clinics.map(c =>
-        `- ${c.name} (${c.category}) at ${c.locality}, ${c.city}. Services: ${c.services.join(', ')}${c.consultationFee ? `. Fee: Rs.${c.consultationFee}` : ''}`
-      ).join('\n')}`
+      `- ${c.name} (${c.category}) at ${c.locality}, ${c.city}. Services: ${c.services.join(', ')}${c.consultationFee ? `. Fee: Rs.${c.consultationFee}` : ''}`
+    ).join('\n')}`
     : 'No clinics found in our database for this search.';
 
   const prompt = `You are a helpful clinic-finder assistant for NearMe Clinic.

@@ -46,15 +46,15 @@ async function verify(): Promise<void> {
   };
 
   const created = await createBooking(testPayload);
-  console.log(`✅ Booking created via repository: ID = ${created.bookingId}, Status = ${created.status}`);
+  console.log(`✅ Booking created via repository: Ref = ${created.bookingReference}, Status = ${created.status}`);
 
   console.log('\n--- STEP 5: Retrieve Persisted Appointment Directly From Database ---');
-  const persistedDoc = await Booking.findById(created.bookingId).lean();
+  const persistedDoc = await Booking.findOne({ bookingReference: created.bookingReference }).lean();
   if (!persistedDoc) {
     throw new Error('❌ Verification failed: created booking was NOT found in database!');
   }
   console.log('✅ Persisted booking verified directly from MongoDB:');
-  console.log(`   - _id: ${persistedDoc._id}`);
+  console.log(`   - bookingReference: ${persistedDoc.bookingReference}`);
   console.log(`   - Clinic: ${persistedDoc.clinicName}`);
   console.log(`   - Patient: ${persistedDoc.patientName}`);
   console.log(`   - Service: ${persistedDoc.service}`);
@@ -62,7 +62,7 @@ async function verify(): Promise<void> {
   console.log(`   - Status: ${persistedDoc.status} (Verified matches 'requested')`);
 
   // Clean up the test booking so we don't leave automated test noise in the database
-  await Booking.findByIdAndDelete(created.bookingId);
+  await Booking.findOneAndDelete({ bookingReference: created.bookingReference });
   console.log('✅ Test record safely cleaned up after verification');
 
   await mongoose.disconnect();
