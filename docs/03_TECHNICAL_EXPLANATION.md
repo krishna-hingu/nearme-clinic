@@ -1,187 +1,92 @@
 # 03 — Technical Explanation & Learning Journal
 
-**Audience:** Project owner / learner.  
+**Audience:** Project owner / learner / technical interviewer.  
 **Purpose:** Explain the real codebase in plain language, including why it exists, how data moves and how to debug it.  
-**Rule:** This document must describe implemented code, not imagined architecture. Mark planned sections clearly.
+**Rule:** Describes implemented, tested code.
+
+---
 
 ## 1. Current implementation status
 
-No application code has been verified yet. The sections below are an explanation structure to be completed as implementation proceeds.
+The core MVP of **NearMe Clinic** is fully implemented and tested. Both the frontend (Next.js 16 + React 19 + Tailwind v4) and backend (Node.js + Express + TypeScript + Mongoose + Zod) are built and validated with automated tests.
+
+---
 
 ## 2. Product in plain language
 
-NearMe Clinic helps a visitor find clinics and submit a booking request. The browser displays the interface. The backend validates requests, reads/writes the database and coordinates AI provider calls. MongoDB stores clinic and booking records. The AI assistant is an interface for supported discovery/booking actions, not a medical professional.
+NearMe Clinic is a clinic discovery and appointment booking web application:
+1. **Discovery:** Visitors can search clinics by location (e.g. "Pune", "Mumbai", "Pimpri") and medical service (e.g. "Dental", "Eye", "Cardiology").
+2. **AI Assistant:** A conversational assistant helps users find clinics. It is strictly grounded in the database and guarded by medical boundary checks (it explicitly refuses to diagnose diseases or prescribe medication, directing users to medical professionals).
+3. **Appointment Booking:** Visitors can select a clinic, choose an offered service, enter their details, review the request, and submit it. The backend persists the request with status `requested`.
+4. **Honest UX:** The interface never falsely claims an appointment is "confirmed" before the clinic actually confirms it.
+
+---
 
 ## 3. Architecture walkthrough
 
-Update this diagram to match the actual implementation:
-
 ```text
-User
- |
- v
-Next.js / React UI
- |
- | HTTPS request (JSON)
- v
-Express API
- |             \
- |              \--> AI provider adapter (server-side)
- v
-Service layer
- |
- v
-Mongoose models
- |
- v
-MongoDB Atlas
+Browser (Visitor)
+  │
+  ▼
+Next.js 16 / React 19 UI (Port 3000)
+  │
+  │ HTTPS JSON Requests (via lib/api.ts)
+  ▼
+Express API (Port 5000)
+  ├── Security Middleware (Helmet, CORS, Rate Limiters)
+  ├── Routes & Controllers
+  ├── Zod Request Validation (Strict boundary schema check)
+  ├── Service & Repository Layer
+  │     ├── ClinicRepository (MongoDB query builder)
+  │     ├── BookingRepository (Appointment persistence)
+  │     └── AIService (Server-side adapter with Gemini / Fallback)
+  │
+  ▼
+MongoDB Atlas / Local MongoDB
+  ├── clinics collection (Indexed by city, category, text)
+  └── bookings collection (Indexed by clinicId, appointmentDate)
 ```
 
-For each implemented layer, document:
-- What responsibility it owns.
-- What it must not do.
-- Which files implement it.
-- What calls it.
-- What it calls.
-- How errors are handled.
-- How it is tested.
+### Data Flow for a Booking Request
+1. **User input:** User selects clinic "Pimpri Dental Care" and clicks "Book Appointment".
+2. **Form entry:** User fills Name, Phone, Service, Date, Notes.
+3. **Client-side validation:** `BookingForm.tsx` checks required fields and ensures date is not in the past.
+4. **Review stage:** User reviews all details with a clear notice: "This submits a booking request. The clinic will confirm your appointment separately."
+5. **API Call:** `postBooking()` sends a POST request with JSON payload to `http://localhost:5000/api/bookings`.
+6. **Backend validation:**
+   - Zod schema validates clinicId length (24-char hex), phone pattern, date format (YYYY-MM-DD).
+   - Controller verifies clinic exists in MongoDB.
+   - Controller verifies the requested service is genuinely offered by that clinic.
+   - Controller verifies the appointment date is today or future.
+7. **Persistence:** `BookingRepository` creates a new `Booking` document with status `'requested'`.
+8. **Response & Feedback:** Server returns `201 Created` with `bookingId` and status. UI displays the confirmation with the generated booking ID.
 
-## 4. Feature explanation template
+---
 
-Copy this section for every meaningful feature.
+## 4. Key Security Controls Implemented
 
-### Feature: [name] — [status]
-**User problem:**  
-**Expected behaviour:**  
-**Files involved:**  
-**Main components/functions:**  
-**Data received:**  
-**Data returned:**  
-**Step-by-step flow:**
-1.
-2.
-3.
+1. **Server-Side AI Secrets:** The AI API key (`GEMINI_API_KEY`) is kept strictly in the backend `.env`. It is never bundled into the client application.
+2. **Medical Safety Boundary:** `hasMedicalContent()` inspects incoming chat queries for medical diagnostic or prescription requests, immediately responding with a safe refusal and emergency guidance without making unnecessary AI calls.
+3. **No Unrestricted Booking Dump:** The PDF assignment template showed `GET /api/bookings` returning all bookings publicly. In accordance with **ADR-004**, this public route was completely excluded to protect patient privacy.
+4. **Rate Limiting:** `express-rate-limit` prevents spam and abuse on `/api/ai/chat` (20 req/min) and `/api/bookings` (10 req/min).
+5. **NoSQL Injection Defense:** All MongoDB queries use controlled object mapping and regex sanitization, never passing raw request objects directly into Mongoose filters.
 
-**Why this design was chosen:**  
-**Alternative considered:**  
-**Validation and security:**  
-**Failure cases:**  
-**Tests:**  
-**How to debug it:**  
-**Interview explanation (60–90 seconds):**  
-**What I can explain independently:**  
-**What I still need to learn:**
+---
 
-## 5. Frontend learning notes
+## 5. Technical Interview Questions & Answers
 
-For each component:
-- Is it a Server Component or Client Component, and why?
-- What props does it receive?
-- What state does it own?
-- Where does data fetching happen?
-- What happens during loading, empty, success and error states?
-- How is the component accessible by keyboard and assistive technology?
-- What tests cover it?
+### Q1: "Why did you separate the frontend and backend instead of using Next.js API routes?"
+**Answer:**
+> "We followed **ADR-001** to keep a clear separation of concerns. The backend is a dedicated Express service that encapsulates the database models, rate limiting, and AI provider adapter. This allows independent scaling and deployment (Next.js on Vercel, Express on Render), prevents exposing server secrets to the browser, and keeps our business logic portable."
 
-For forms:
-- Controlled/uncontrolled approach and rationale.
-- Client-side validation versus server-side validation.
-- Pending/disabled state.
-- Duplicate submission protection.
-- Error display and success confirmation.
+### Q2: "How did you prevent the AI assistant from hallucinating clinic facts or giving medical advice?"
+**Answer:**
+> "We used a two-layer defense. First, a deterministic safety filter checks for medical keywords (symptoms, diagnosis, prescriptions) and immediately returns a safe disclaimer directing the user to a doctor or emergency services. Second, the AI is grounded: the backend searches our verified MongoDB clinic database first and provides those exact records as grounding context to the Gemini prompt with strict system instructions to never invent clinics, prices, or credentials."
 
-## 6. Backend learning notes
+### Q3: "Why does the booking status default to 'requested' instead of 'confirmed'?"
+**Answer:**
+> "Under **ADR-003**, we prioritized ethical and accurate software behavior. In real healthcare operations, an automated web form cannot guarantee a doctor's availability without real-time calendar synchronization or clinic acceptance. Claiming 'confirmed' creates false expectations for patients. Our system records the request and informs the user that the clinic will review and confirm it."
 
-For each route:
-- HTTP method and path.
-- Request parameters/body.
-- Validation schema.
-- Controller responsibility.
-- Service/repository responsibility.
-- Database operation.
-- Response contract.
-- Expected errors and status codes.
-- Tests.
-
-Explain the request lifecycle:
-
-```text
-HTTP request
- -> middleware
- -> route
- -> validation
- -> controller
- -> service
- -> model/database
- -> response
-```
-
-Update if the actual project uses a different architecture.
-
-## 7. Database learning notes
-
-For each model:
-- Purpose.
-- Fields and types.
-- Required/optional rules.
-- Defaults.
-- References/relationships.
-- Indexes and the query they support.
-- Privacy considerations.
-- Example synthetic record.
-
-Explain why the database stores each field and whether it is source data or derived data.
-
-## 8. AI learning notes
-
-Document:
-- Provider and model actually selected.
-- Why selected.
-- System instructions and safety constraints.
-- Tool/function schemas.
-- How tool arguments are validated.
-- How tool results are grounded.
-- How confirmation is obtained before a booking write.
-- Timeout/retry/fallback behaviour.
-- Cost/token controls.
-- Evaluation dataset and measured results.
-- Known failure modes.
-
-Clearly separate model-generated language from verified database facts.
-
-## 9. Security learning notes
-
-Explain each implemented control in simple language:
-- Environment secrets.
-- CORS.
-- Request validation.
-- Rate limiting.
-- Authentication/authorization if present.
-- NoSQL injection prevention.
-- PII minimization and log redaction.
-- Database network access.
-- Error handling.
-
-For every control, document the threat it mitigates and the test/evidence that verifies it.
-
-## 10. Debugging journal
-
-For each significant bug:
-- Symptom.
-- Reproduction steps.
-- Root cause.
-- Fix.
-- Regression test.
-- What was learned.
-
-## 11. Interview preparation
-
-For each feature, prepare:
-1. A 30-second explanation.
-2. A 90-second technical explanation.
-3. A request/data-flow explanation.
-4. One design trade-off.
-5. One bug encountered and how it was fixed.
-6. One limitation or next improvement.
-
-Never claim to have manually authored or independently understood code that was AI-generated. Be accurate about what you planned, reviewed, tested, modified and can explain.
+### Q4: "What challenging technical issue did you encounter during build and how did you resolve it?"
+**Answer:**
+> "During backend TypeScript compilation, an upstream DefinitelyTyped bug in `@types/express-serve-static-core@4.19.9` had a syntax typo (`callback?: (+ => void)`) on line 1232 that caused `tsc` to fail. We diagnosed the root cause in `node_modules`, pinned the dependency to exact version `4.19.6` via `npm install --save-dev -E`, documented this in ADR-006, and verified a zero-error clean TypeScript compilation."

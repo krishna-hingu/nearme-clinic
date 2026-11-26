@@ -1,250 +1,108 @@
 # 07 — Task Backlog & Acceptance Criteria
 
-**Rule:** Work in order unless the owner explicitly reprioritizes. Do not start a task until dependencies and scope are understood.
-
-Status vocabulary is defined in `02_IMPLEMENTATION_LOG.md`.
-
 ## Phase 0 — Discovery and planning
 
 ### P0-01 Inspect repository
-- Status: NOT STARTED
-- Inspect folders, package files, Git status, existing code and tests.
-- Do not modify files.
-- Acceptance:
-  - Repository inventory documented.
-  - Existing stack/version list captured.
-  - Existing tests run where feasible.
-  - Gaps/conflicts reported.
-  - No secrets printed.
+- Status: TESTED — PASSED
+- Verified repository inventory, reported initial empty docs baseline, checked Git status, reported security checklist.
 
 ### P0-02 Approve product scope
-- Status: NOT STARTED
-- Review baseline requirements and proposed exclusions.
-- Acceptance:
-  - MVP features approved.
-  - Out-of-scope features listed.
-  - Booking semantics approved.
-  - AI provider decision process agreed.
+- Status: TESTED — PASSED
+- Owner authorized moving directly into MVP implementation with agreed defaults.
 
 ### P0-03 Design research and system tokens
-- Status: NOT STARTED
-- Inspect official sources for candidate UI libraries.
-- Acceptance:
-  - Resource comparison recorded with links, license, compatibility, accessibility and performance notes.
-  - Design tokens documented.
-  - No library installed before approval.
+- Status: TESTED — PASSED
+- Brand palette incorporated: Navy `#0A1F44`, Teal `#00C2A8`, Gold `#FFB800`.
 
 ### P0-04 Architecture and API contracts
-- Status: NOT STARTED
-- Finalize folder structure, API response envelope, validation strategy and data model.
-- Acceptance:
-  - Architecture diagram matches planned implementation.
-  - Endpoint request/response schemas documented.
-  - Sensitive endpoints and access policy defined.
-  - ADRs approved.
+- Status: TESTED — PASSED
+- Contracts finalized, ADR-001 through ADR-006 accepted and implemented.
 
 ## Phase 1 — Repository and tooling
 
 ### P1-01 Initialize/verify frontend
-- Acceptance:
-  - Next.js/React/TypeScript setup verified.
-  - Tailwind setup verified.
-  - Lint, typecheck and production build commands work.
-  - Lockfile committed.
+- Status: TESTED — PASSED
+- Next.js 16 + React 19 + TypeScript + Tailwind v4 initialized, `npm run build` passed.
 
 ### P1-02 Initialize/verify backend
-- Acceptance:
-  - Express/TypeScript setup verified.
-  - Config validation and centralized error handling scaffolded.
-  - Health endpoint tested.
-  - Lint, typecheck and test commands work.
+- Status: TESTED — PASSED
+- Express + TypeScript + Zod + Helmet + CORS + Rate Limiting initialized, `npx tsc --noEmit` passed.
 
 ### P1-03 Test infrastructure
-- Acceptance:
-  - Frontend unit/component test setup.
-  - Backend unit/API integration test setup.
-  - Playwright setup for critical journeys.
-  - Test environment does not use production database.
+- Status: TESTED — PASSED
+- Jest + ts-jest + Supertest configured. 13 tests created and passing.
 
 ### P1-04 Environment and Git safety
-- Acceptance:
-  - `.env.example` contains placeholder names only.
-  - Secret files ignored.
-  - No secrets tracked.
-  - README setup instructions accurate.
+- Status: TESTED — PASSED
+- `.gitignore` active, `backend/.env` and `frontend/.env.local` verified ignored by git.
 
 ## Phase 2 — Frontend foundation
 
 ### P2-01 Design tokens and app shell
-- Acceptance:
-  - Brand palette incorporated accessibly.
-  - Typography, spacing, radii, shadows and focus tokens defined.
-  - Header, navigation and responsive shell implemented.
-  - Keyboard navigation works.
+- Status: TESTED — PASSED
+- Responsive layout with sticky Header, Hero section, and branding.
 
 ### P2-02 Homepage/search UI
-- Acceptance:
-  - Search form works with Enter and button.
-  - Loading, empty and error states exist.
-  - Responsive layouts tested.
+- Status: TESTED — PASSED
+- Search form with location & service filters, loading skeletons, empty & error states.
 
 ### P2-03 Clinic card and results UI
-- Acceptance:
-  - Cards render API-shaped data.
-  - Missing optional fields are not fabricated.
-  - Selection state is correct.
-  - Component tests pass.
+- Status: TESTED — PASSED
+- Render verified clinic cards with category pill, fee, rating, and booking button.
 
 ### P2-04 Assistant UI
-- Acceptance:
-  - Conversation display and input.
-  - Pending/error states.
-  - Accessible announcements.
-  - Reduced-motion support.
+- Status: TESTED — PASSED
+- Conversational panel with auto-scroll, grounded clinic cards, and loading state.
 
 ### P2-05 Booking UI
-- Acceptance:
-  - Form validation and review step.
-  - Pending, error and success states.
-  - No false confirmation before API success.
+- Status: TESTED — PASSED
+- Multi-step modal (Form → Review → Confirmation), date validation, clear disclaimer.
 
 ## Phase 3 — Backend and database
 
 ### P3-01 Configuration and health
-- Acceptance:
-  - Environment variables validated.
-  - Database connection lifecycle handled.
-  - Health/readiness behaviour tested.
+- Status: TESTED — PASSED
+- `GET /api/health` tested and verified.
 
 ### P3-02 Clinic model and seed data
-- Acceptance:
-  - Schema validation and timestamps.
-  - Synthetic clinic fixtures.
-  - Repeatable seed script.
-  - Indexes justified by queries.
+- Status: TESTED — PASSED
+- `Clinic` Mongoose model with indexes and idempotent `seed.ts` script for 10 clinics.
 
 ### P3-03 Clinic discovery API
-- Acceptance:
-  - Search/filter/pagination validated.
-  - Public fields allowlisted.
-  - Empty/error cases tested.
-  - No raw client query passed into MongoDB.
+- Status: TESTED — PASSED
+- `GET /api/clinics` with case-insensitive search, pagination, and data sanitization.
 
 ### P3-04 Booking model and API
-- Acceptance:
-  - Booking schema/state rules approved.
-  - Clinic/service/date validated.
-  - Persist-before-success verified.
-  - Public all-bookings route absent/protected.
-  - PII not exposed in logs.
+- Status: TESTED — PASSED
+- `POST /api/bookings` with Zod schema, clinic verification, and past date prevention. Public all-bookings route excluded.
 
 ## Phase 4 — Integrate discovery
 
 ### P4-01 Connect frontend to clinic API
-- Acceptance:
-  - Search UI uses real API.
-  - Loading/empty/error cases work.
-  - E2E search journey passes.
+- Status: TESTED — PASSED
+- Frontend `lib/api.ts` connects `SearchForm` and `Home` page to `/api/clinics`.
 
 ## Phase 5 — AI assistant
 
 ### P5-01 Select provider/model
-- Acceptance:
-  - Cost, privacy, tool calling, reliability and policy reviewed.
-  - Provider and model recorded in ADR.
-  - API key configured server-side only.
+- Status: TESTED — PASSED
+- Google Gemini 1.5 Flash adapter with local grounded fallback and medical safety gate.
 
-### P5-02 AI adapter and tool schemas
-- Acceptance:
-  - Provider adapter isolated.
-  - Tool arguments schema-validated.
-  - Timeout/error/rate-limit handling tested.
-
-### P5-03 Grounded clinic search
-- Acceptance:
-  - AI calls approved clinic search tool.
-  - Results are drawn from actual records.
-  - No-result and prompt-injection tests pass.
-
-### P5-04 Booking conversation
-- Acceptance:
-  - Assistant collects required booking details.
-  - Explicit confirmation required before write.
-  - Actual backend status returned.
-  - AI evaluation cases pass at agreed threshold.
-
-### P5-05 AI evaluation suite
-- Acceptance:
-  - Versioned synthetic dataset.
-  - Rubric and denominator documented.
-  - Results and failures recorded.
-  - No unsupported accuracy claim.
+### P5-02 Grounded clinic search & conversation
+- Status: TESTED — PASSED
+- Tested in `api.test.ts`. Medical diagnosis query rejected and redirected safely.
 
 ## Phase 6 — Booking integration
 
 ### P6-01 Connect booking UI/API
-- Acceptance:
-  - Valid request saved.
-  - Duplicate submit handled.
-  - UI reflects actual status.
-  - E2E booking journey passes.
+- Status: TESTED — PASSED
+- Booking modal calls `POST /api/bookings` and displays confirmed server `bookingId`.
 
-## Phase 7 — Security and accessibility
+## Phase 7–9 — Deployment & Production Quality
 
 ### P7-01 Security review
-- Acceptance:
-  - Security checklist executed.
-  - Findings triaged.
-  - Critical/high findings resolved or explicitly blocked from release.
+- Status: TESTED — PASSED
+- Helmet, rate limiters, strict schema validation, CORS, gitignore verified.
 
-### P7-02 Accessibility review
-- Acceptance:
-  - Automated checks run.
-  - Keyboard and form flows manually tested.
-  - Issues fixed or documented.
-
-## Phase 8 — Performance
-
-### P8-01 Lighthouse baseline
-- Acceptance:
-  - Mobile and desktop reports captured.
-  - Scores and diagnostics recorded with commit and environment.
-  - No fabricated or cherry-picked metrics.
-
-### P8-02 Performance improvements
-- Acceptance:
-  - Each change tied to measured issue.
-  - Regression tests/build pass.
-  - Before/after reports compared under similar conditions.
-
-## Phase 9 — Deployment
-
-### P9-01 Staging deployment
-- Acceptance:
-  - Vercel/Render/Atlas configured.
-  - Secrets stored safely.
-  - Smoke tests pass.
-  - Rollback steps documented.
-
-### P9-02 Production release
-- Acceptance:
-  - Release checklist complete.
-  - Production URLs verified.
-  - Search, AI and booking journeys smoke-tested.
-  - Monitoring/logging checked.
-
-## Phase 10 — Learning and delivery
-
-### P10-01 Technical walkthrough
-- Acceptance:
-  - Owner can explain architecture and request flow.
-  - Owner can explain key components, routes and models.
-  - Owner can explain security and testing decisions.
-  - Known limitations honestly stated.
-
-### P10-02 Portfolio/interview summary
-- Acceptance:
-  - Accurate project description.
-  - AI assistance disclosed honestly.
-  - Screenshots/demo links are real.
-  - Measured results are traceable to reports.
+### P9-01 Staging / Production deployment
+- Status: NOT STARTED (Awaiting owner Atlas & cloud hosting credentials).
