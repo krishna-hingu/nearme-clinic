@@ -54,6 +54,24 @@
 
 ## Work session log
 
+### 2026-11-26 — Fix Render TS2688 (Missing Jest Type Definitions in Production Build)
+- **Editor/tool:** Antigravity (Gemini 3.8 Flash)
+- **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
+- **Starting commit:** `33afdde`
+- **Issue Investigated:** Render deployment build failed with:
+  `error TS2688: Cannot find type definition file for 'jest'`
+- **Root Cause Determination:**
+  `backend/tsconfig.json` included `"types": ["node", "jest"]`. When `tsc` runs in Render's production environment (`NODE_ENV=production`), `@types/jest` is omitted because it resides in `devDependencies`. TypeScript halted looking for a type declaration file for `jest`.
+- **Changes Applied:**
+  1. `backend/tsconfig.json`: Changed `"types": ["node", "jest"]` to `"types": ["node"]`.
+  2. `backend/jest.config.js`: Configured `ts-jest` transform options to inject `{ types: ['node', 'jest'] }` exclusively during test execution, preserving full test runner typings without requiring Jest types in production.
+  3. Preserved `@types/node` in `dependencies`.
+  4. Preserved `@types/jest` in `devDependencies`.
+- **Verification:**
+  - `npx tsc --noEmit` in `backend/`: PASS (0 errors).
+  - `npm run build` in `backend/`: PASS (`tsc` compiled `dist/` cleanly).
+  - `npx jest --forceExit` in `backend/`: PASS (17/17 tests passed).
+
 ### 2026-11-26 — Fix Backend Build Configuration for Render Deployment
 - **Editor/tool:** Antigravity (Gemini 3.8 Flash)
 - **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
