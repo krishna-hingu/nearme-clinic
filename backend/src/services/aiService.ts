@@ -110,7 +110,7 @@ async function processWithGemini(message: string): Promise<ChatResponse> {
   const { GoogleGenerativeAI } = await import('@google/generative-ai');
   const genAI = new GoogleGenerativeAI(env.GEMINI_API_KEY as string);
   const modelName = env.GEMINI_MODEL;
-  const model = genAI.getGenerativeModel({ model: modelName });
+  const model = genAI.getGenerativeModel({ model: modelName }, { apiVersion: 'v1beta' });
 
   const lower = message.toLowerCase();
   let location: string | undefined;

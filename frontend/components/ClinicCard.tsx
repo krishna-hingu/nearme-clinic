@@ -38,9 +38,14 @@ export default function ClinicCard({ clinic, onSelect, isSelected }: Props) {
         )}
       </div>
 
-      <p className="text-sm text-gray-500 mb-3">
-        📍 {clinic.locality}, {clinic.city}
-      </p>
+      <div className="flex items-center justify-between text-sm text-gray-500 mb-3">
+        <span>📍 {clinic.locality}, {clinic.city}</span>
+        {clinic.distanceKm !== undefined && (
+          <span className="text-xs font-semibold text-[#00A891] bg-[#E0FAF7] px-2 py-0.5 rounded-full border border-[#B3F3EC]">
+            {clinic.distanceKm} km away
+          </span>
+        )}
+      </div>
 
       {clinic.services.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-4">

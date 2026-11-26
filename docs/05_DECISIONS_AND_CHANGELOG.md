@@ -48,7 +48,23 @@
 - **Decision:** Generate an unguessable booking reference in format `NMC-XXXX-XXXX` (using 16 bits of cryptographic entropy per segment) indexed uniquely in MongoDB. Implement public tracking route `GET /api/bookings/:reference` with dedicated rate limiter (20 req/min) and project only non-sensitive fields (`bookingReference`, `clinicName`, `service`, `appointmentDate`, `status`, `createdAt`). Explicitly exclude `phone`, `patientName`, and `notes`.
 - **Consequences:** Secure, professional tracking experience without requiring user accounts or risking patient data leakage.
 
+### ADR-009 — Browser geolocation with 2dsphere indexing and disclosed sample boundary
+- **Status:** ACCEPTED
+- **Context:** Assessment requires testing real nearby clinic discovery. Initial implementation supported only text matching on city/locality names across 10 sample clinics in Pune and Mumbai.
+- **Decision:** Implement optional GPS discovery using browser `navigator.geolocation` with explicit user consent via a "📍 Near Me" button. Add GeoJSON `Point` fields to the `Clinic` schema with a `2dsphere` index (sparse for backward compatibility). Calculate Haversine distance in km and sort nearest first. Maintain full manual text search fallback. Honestly disclose in empty states that the database is limited to verified clinics in Pune and Mumbai. Avoid introducing paid maps APIs.
+- **Consequences:** True GPS spatial discovery without external paid dependencies or breaking changes. Honest and transparent UX.
+
 ## Changelog
+
+### 2026-11-26 — Pre-Deployment Audit & Geolocation Enhancement
+- Added GeoJSON `Point` coordinate fields and `2dsphere` index to Mongoose `Clinic` schema.
+- Updated `seed.ts` with real geographic coordinates for 10 verified clinics in Pune and Mumbai.
+- Added GPS spatial search with `$near` and distance calculation in `clinicRepository.ts`.
+- Added "📍 Near Me" geolocation button to `SearchForm.tsx` with user permission check and error handling.
+- Added distance badge (`X km away`) to `ClinicCard.tsx`.
+- Updated Gemini model to `gemini-3.5-flash-lite` and verified real response live.
+- Fixed ESLint errors in `LoadingState.tsx` and `page.tsx` (`npm run lint` passes with 0 errors).
+- Verified 17/17 Jest tests and Next.js production build.
 
 ### 2026-11-26 — Task 2: Gemini API Integration + Booking Tracking
 - Connected real Google Gemini API using `gemini-2.5-flash` with safe error categorisation and automatic fallback.

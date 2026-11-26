@@ -22,12 +22,12 @@
 | Frontend implemented | YES (Next.js 16 + React 19 + Tailwind v4) |
 | Backend implemented | YES (Node.js + Express + TypeScript + Zod + Mongoose) |
 | Database configured | YES (Connected to `nearme-clinic-cluster` / database `nearme-clinic`) |
-| AI provider configured | REAL GEMINI INTEGRATION + FALLBACK (Gemini 2.5 Flash via `@google/generative-ai` with auto-fallback) |
-| Automated tests run | YES (17/17 Jest tests passed + live Atlas integration verified) |
-| Deployment completed | LOCAL READY — Production deployment pending live hosting (Vercel/Render) |
+| AI provider configured | REAL GEMINI INTEGRATION (Gemini 3.5 Flash Lite verified live with grounded responses and auto-fallback) |
+| Automated tests run | YES (17/17 Jest tests passed + live Atlas integration verified + GPS search verified) |
+| Deployment completed | READY WITH DISCLOSED LIMITATIONS — Pending live hosting environment creation (Vercel/Render) |
 | Lighthouse audit run | PENDING live preview |
-| Last verified commit | `9008605` |
-| Current phase | Phase 7 — Task 2 Complete (Gemini API Integration + Booking Tracking) |
+| Last verified commit | `55b74f9` |
+| Current phase | Pre-Deployment Audit Complete — Ready with Disclosed Limitations |
 
 ## Feature status
 
@@ -53,6 +53,29 @@
 | DEP-01 | Production deployment | DEFERRED | Local MVP complete; pending Render/Vercel live deployment |
 
 ## Work session log
+
+### 2026-11-26 — Pre-Deployment Audit & Geolocation Enhancement
+- **Editor/tool:** Antigravity (Gemini 3.8 Flash)
+- **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
+- **Starting commit:** `55b74f9`
+- **Goal:** Comprehensive pre-deployment technical assessment audit covering Git state, GPS location discovery, real Gemini API connectivity, booking/tracking verification, security, full test suite, and deployment readiness.
+- **Key Findings & Fixes:**
+  1. **Git State:** Clean working tree on `main`. No GitHub remote configured; zero pushes attempted.
+  2. **Location Discovery Flow:** Audited discovery behavior. Previously performed B (city text search) & C (10 sample clinics in Pune/Mumbai), but NOT A (GPS coordinates). Implemented smallest safe GPS discovery:
+     - Added GeoJSON `Point` field and `2dsphere` index to Mongoose `Clinic` model.
+     - Seeded real coordinates for all 10 clinics in Pune and Mumbai into live Atlas.
+     - Implemented `$near` spatial search in backend returning distance in km sorted nearest first.
+     - Added "📍 Near Me" button in `SearchForm.tsx` requesting browser geolocation only upon user click, with graceful error handling if denied and complete manual fallback.
+     - Added distance badges to `ClinicCard.tsx`.
+     - Explicitly disclosed 10-clinic geographic boundary (Pune/Mumbai) in UI empty state when GPS search returns 0 results.
+  3. **Gemini Live Verification:** Verified live connectivity with `gemini-3.5-flash-lite`. Made live API call returning grounded clinic response. Configured `{ apiVersion: 'v1beta' }` and safe error categorization.
+  4. **Lint & Static Quality:** Fixed JSX unescaped entities in `LoadingState.tsx` and synchronous setState in `page.tsx`. `npm run lint` now passes with 0 errors.
+  5. **Automated Tests & Build:**
+     - `npx jest`: 17/17 tests PASS across 2 suites.
+     - `npx tsc --noEmit` in backend: PASS (0 errors).
+     - `npm run build` in frontend: PASS (5/5 static pages generated).
+     - `verify-integration.ts`: PASS (live Atlas connected, clinic count 10, search verified, booking created and verified with `NMC-XXXX-XXXX` and `status: requested`, cleaned up).
+- **Results:** ALL PASS. Ready for deployment with disclosed sample database limitations.
 
 ### 2026-11-26 — Task 2: Gemini API Integration + Booking Tracking
 - **Editor/tool:** Antigravity (Gemini 3.8 Flash)

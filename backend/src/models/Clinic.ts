@@ -13,6 +13,10 @@ export interface IClinic extends Document {
   rating?: number;
   ratingCount?: number;
   isActive: boolean;
+  location?: {
+    type: 'Point';
+    coordinates: [number, number]; // [longitude, latitude]
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,11 +35,23 @@ const ClinicSchema = new Schema<IClinic>(
     rating: { type: Number, min: 0, max: 5 },
     ratingCount: { type: Number },
     isActive: { type: Boolean, default: true },
+    location: {
+      type: {
+        type: String,
+        enum: ['Point'],
+        default: 'Point',
+      },
+      coordinates: {
+        type: [Number], // [longitude, latitude]
+        required: false,
+      },
+    },
   },
   { timestamps: true }
 );
 
 ClinicSchema.index({ city: 1, category: 1 });
 ClinicSchema.index({ name: 'text', locality: 'text', services: 'text' });
+ClinicSchema.index({ location: '2dsphere' }, { sparse: true });
 
 export const Clinic = mongoose.model<IClinic>('Clinic', ClinicSchema);

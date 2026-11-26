@@ -1,7 +1,7 @@
 'use client';
 import { useState, useCallback, useEffect } from 'react';
 import Header from '@/components/Header';
-import SearchForm from '@/components/SearchForm';
+import SearchForm, { SearchParams } from '@/components/SearchForm';
 import ClinicCard from '@/components/ClinicCard';
 import AssistantPanel from '@/components/AssistantPanel';
 import BookingForm from '@/components/BookingForm';
@@ -16,15 +16,22 @@ export default function Home() {
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
-  const [lastQuery, setLastQuery] = useState({ location: '', service: '' });
+  const [lastQuery, setLastQuery] = useState<SearchParams>({ location: '', service: '' });
 
-  const loadClinics = useCallback(async (params: { location: string; service: string }) => {
+  const loadClinics = useCallback(async (params: SearchParams) => {
     setLoading(true);
     setError('');
     setSearched(true);
     setLastQuery(params);
     try {
-      const res = await fetchClinics({ ...params, page: 1, limit: 12 });
+      const res = await fetchClinics({
+        location: params.location,
+        service: params.service,
+        lat: params.lat,
+        lng: params.lng,
+        page: 1,
+        limit: 12,
+      });
       setClinics(res.data.clinics);
       setPagination(res.data.pagination);
     } catch {
@@ -37,6 +44,7 @@ export default function Home() {
 
   // Initial load to show available clinics
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadClinics({ location: '', service: '' });
   }, [loadClinics]);
 
@@ -44,7 +52,14 @@ export default function Home() {
     if (!pagination || pagination.page >= pagination.totalPages) return;
     setLoading(true);
     try {
-      const res = await fetchClinics({ ...lastQuery, page: pagination.page + 1, limit: 12 });
+      const res = await fetchClinics({
+        location: lastQuery.location,
+        service: lastQuery.service,
+        lat: lastQuery.lat,
+        lng: lastQuery.lng,
+        page: pagination.page + 1,
+        limit: 12,
+      });
       setClinics(c => [...c, ...res.data.clinics]);
       setPagination(res.data.pagination);
     } catch {
@@ -53,6 +68,8 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  const isGpsSearch = lastQuery.lat !== undefined && lastQuery.lng !== undefined;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
@@ -69,7 +86,7 @@ export default function Home() {
               Find the Right <span className="text-[#00C2A8]">Clinic</span> Near You
             </h1>
             <p className="text-slate-300 text-base sm:text-lg mb-8 max-w-2xl mx-auto font-normal">
-              Search verified clinics by location and service, or ask our AI assistant for grounded recommendations.
+              Search verified clinics by GPS location or area, or ask our AI assistant for grounded recommendations.
             </p>
             <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 shadow-xl max-w-3xl mx-auto">
               <SearchForm onSearch={loadClinics} loading={loading} />
@@ -87,9 +104,12 @@ export default function Home() {
                 <h2 className="text-xl font-bold text-[#0A1F44]">
                   {pagination?.total !== undefined ? `${pagination.total} Clinics Available` : 'Clinics'}
                 </h2>
-                {searched && (lastQuery.location || lastQuery.service) && (
+                {searched && (lastQuery.location || lastQuery.service || isGpsSearch) && (
                   <span className="text-xs text-slate-500 bg-white px-3 py-1 rounded-full border border-slate-200">
-                    Filtered by: {[lastQuery.location, lastQuery.service].filter(Boolean).join(' • ')}
+                    Filtered by: {[
+                      isGpsSearch ? 'GPS Coordinates (within 50 km)' : lastQuery.location,
+                      lastQuery.service,
+                    ].filter(Boolean).join(' • ')}
                   </span>
                 )}
               </div>
@@ -101,7 +121,13 @@ export default function Home() {
               )}
 
               {!error && !loading && clinics.length === 0 && (
-                <EmptyState message="No clinics found matching your search." />
+                <EmptyState
+                  message={
+                    isGpsSearch
+                      ? 'No clinics found within 50 km of your current GPS location. Note: NearMe Clinic currently indexes verified clinics in Pune and Mumbai. Try searching manually by city name (e.g., "Pune" or "Mumbai").'
+                      : 'No clinics found matching your search. Try adjusting your search terms.'
+                  }
+                />
               )}
 
               {clinics.length > 0 && (

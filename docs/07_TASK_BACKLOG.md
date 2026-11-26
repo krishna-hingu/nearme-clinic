@@ -78,15 +78,15 @@
 
 ## Phase 4 — Integrate discovery
 
-### P4-01 Connect frontend to clinic API
+### P4-01 Connect frontend to clinic API & GPS Discovery
 - Status: TESTED — PASSED
-- Frontend `lib/api.ts` connects `SearchForm` and `Home` page to `/api/clinics`.
+- Frontend `lib/api.ts` connects `SearchForm` and `Home` page to `/api/clinics`. Supports text search (city/locality) and GPS coordinate search with browser permission, distance display, and manual fallback.
 
 ## Phase 5 — AI assistant
 
 ### P5-01 Select provider/model
 - Status: TESTED — PASSED
-- Google Gemini 2.5 Flash configured via `GEMINI_MODEL` with `@google/generative-ai` SDK. Safe error categorisation (503, 429, 401/403, 404) without secret leakage, automatic fallback to grounded keyword search, and medical boundary safety gate.
+- Google Gemini (model `gemini-3.5-flash-lite`) verified live via `GEMINI_MODEL` with `@google/generative-ai` SDK. Safe error categorisation (503, 429, 401/403, 404) without secret leakage, automatic fallback to grounded keyword search, and medical boundary safety gate.
 
 ### P5-02 Grounded clinic search & conversation
 - Status: TESTED — PASSED

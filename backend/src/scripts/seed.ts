@@ -13,7 +13,7 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 
 const MONGODB_URI = process.env.MONGODB_URI;
 
-const clinicsData = [
+export const clinicsData = [
   {
     name: 'Pimpri Dental Care',
     category: 'Dental',
@@ -27,6 +27,10 @@ const clinicsData = [
     rating: 4.5,
     ratingCount: 128,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.8000, 18.6279], // [longitude, latitude]
+    },
   },
   {
     name: 'Chinchwad Eye Clinic',
@@ -41,6 +45,10 @@ const clinicsData = [
     rating: 4.7,
     ratingCount: 95,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.7890, 18.6298],
+    },
   },
   {
     name: 'Pune General Physician Clinic',
@@ -55,6 +63,10 @@ const clinicsData = [
     rating: 4.3,
     ratingCount: 210,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.8783, 18.5167],
+    },
   },
   {
     name: 'Kothrud Skin & Dermatology',
@@ -69,6 +81,10 @@ const clinicsData = [
     rating: 4.6,
     ratingCount: 87,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.8057, 18.5074],
+    },
   },
   {
     name: 'Baner Orthopedic Center',
@@ -83,6 +99,10 @@ const clinicsData = [
     rating: 4.8,
     ratingCount: 156,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.7868, 18.5590],
+    },
   },
   {
     name: 'Hinjawadi Child Care Clinic',
@@ -97,6 +117,10 @@ const clinicsData = [
     rating: 4.9,
     ratingCount: 203,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.7299, 18.5913],
+    },
   },
   {
     name: 'Viman Nagar Heart Clinic',
@@ -111,6 +135,10 @@ const clinicsData = [
     rating: 4.7,
     ratingCount: 112,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [73.9143, 18.5679],
+    },
   },
   {
     name: 'Mumbai Dental Studio',
@@ -125,6 +153,10 @@ const clinicsData = [
     rating: 4.6,
     ratingCount: 178,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [72.8347, 19.0596],
+    },
   },
   {
     name: 'Andheri General Medicine',
@@ -139,6 +171,10 @@ const clinicsData = [
     rating: 4.2,
     ratingCount: 145,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [72.8467, 19.1136],
+    },
   },
   {
     name: 'Powai Skin Clinic',
@@ -153,6 +189,10 @@ const clinicsData = [
     rating: 4.5,
     ratingCount: 92,
     isActive: true,
+    location: {
+      type: 'Point',
+      coordinates: [72.9051, 19.1176],
+    },
   },
 ];
 
@@ -176,7 +216,7 @@ async function seed(): Promise<void> {
       );
     }
 
-    console.log(`Seeded ${clinicsData.length} clinics successfully`);
+    console.log(`Seeded ${clinicsData.length} clinics successfully with real coordinates.`);
   } catch (error) {
     console.error('Seed failed:', error);
     process.exit(1);
@@ -185,4 +225,6 @@ async function seed(): Promise<void> {
   }
 }
 
-seed();
+if (require.main === module) {
+  seed();
+}

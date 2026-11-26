@@ -22,7 +22,7 @@ export function EmptyState({ message }: { message: string }) {
     <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
       <div className="text-5xl mb-4">🔍</div>
       <p className="text-gray-700 font-semibold text-lg">{message}</p>
-      <p className="text-gray-400 text-sm mt-1">Try searching for "Pune" or "Dental" to see available clinics.</p>
+      <p className="text-gray-400 text-sm mt-1">Try searching for &quot;Pune&quot; or &quot;Dental&quot; to see available clinics.</p>
     </div>
   );
 }

@@ -11,6 +11,8 @@ export interface Clinic {
   phone?: string;
   rating?: number;
   ratingCount?: number;
+  distanceKm?: number;
+  coordinates?: [number, number];
 }
 
 export interface Pagination {
