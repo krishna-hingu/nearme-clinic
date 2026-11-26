@@ -30,11 +30,24 @@
 - **Backend:** `npx tsc --noEmit` → PASS (Exit code 0, 0 errors)
 - **Frontend:** `npm run build` → PASS (Exit code 0, Next.js 16 + React 19 Turbopack build succeeded, static pages generated 4/4)
 
+### Suite 3: Live MongoDB Atlas Integration Verification
+- **Execution Script:** `npx ts-node src/scripts/verify-integration.ts`
+- **Cluster:** `nearme-clinic-cluster.tyeivwg.mongodb.net`
+- **Database:** `nearme-clinic`
+- **Verification Evidence:**
+  1. Connected successfully to Atlas cluster.
+  2. Verified active clinic records count: 10 clinics.
+  3. Clinic search query (`location: "Pune", service: "Dental"`) executed on live database: returned 1 matching clinic (Pimpri Dental Care, fee ₹300).
+  4. Test booking creation: created with `status: requested`.
+  5. Read-back verification: retrieved persisted booking directly from MongoDB collection via `Booking.findById()`, confirmed all fields and `status === 'requested'`.
+  6. Cleaned up verification record safely.
+
 ## 2. Release quality gates checklist
 
 - [x] Lint & static checks pass
 - [x] Typecheck passes for frontend and backend
 - [x] Unit and API integration tests pass (13/13)
 - [x] Production build passes
+- [x] Real database integration verified on MongoDB Atlas (10 clinics seeded, read/write verified)
 - [x] Security checklist verified (Git ignore, rate limiting, no secrets in repo)
-- [ ] Staging and production deployment (Pending live credentials)
+- [ ] Staging and production deployment (Pending live Render/Vercel hosting)

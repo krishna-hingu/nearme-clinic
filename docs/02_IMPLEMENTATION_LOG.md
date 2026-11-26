@@ -21,13 +21,13 @@
 | Repository inspected | YES (Report in brain/b249efdd.../P0-01_Repository_Inspection_Report.md) |
 | Frontend implemented | YES (Next.js 16 + React 19 + Tailwind v4) |
 | Backend implemented | YES (Node.js + Express + TypeScript + Zod + Mongoose) |
-| Database configured | NO (Schema & seed ready, but MONGODB_URI is placeholder; live DB connection pending) |
+| Database configured | YES (Connected to `nearme-clinic-cluster` / database `nearme-clinic`) |
 | AI provider configured | FALLBACK MODE (Local grounded keyword search active; GEMINI_API_KEY unset) |
-| Automated tests run | YES (13/13 Jest tests passed in isolated mode) |
-| Deployment completed | LOCAL SCAFFOLD — Production deployment pending Atlas URI & live hosting |
+| Automated tests run | YES (13/13 Jest tests passed + live Atlas integration verified) |
+| Deployment completed | LOCAL READY — Production deployment pending live hosting (Vercel/Render) |
 | Lighthouse audit run | PENDING live preview |
-| Last verified commit | `39a6632` |
-| Current phase | Phase 3/4 — Blocked on MongoDB Atlas URI for live persistence verification |
+| Last verified commit | `d5afcc9` |
+| Current phase | Phase 6 — Core MVP and live MongoDB Atlas integration verified |
 
 ## Feature status
 
@@ -38,19 +38,19 @@
 | INF-02 | Frontend tooling | TESTED — PASSED | Next.js 16 + Turbopack + Tailwind v4 build passed in 4.4s |
 | INF-03 | Backend tooling | TESTED — PASSED | Express + TypeScript 5.9 compiled cleanly (`tsc --noEmit` code 0) |
 | UI-01 | Responsive app shell | TESTED — PASSED | Header, Hero, Responsive layout, Brand palette (#0A1F44, #00C2A8, #FFB800) |
-| UI-02 | Search interface | IMPLEMENTED — NOT VERIFIED | UI and API integration implemented; live DB query pending Atlas connection |
+| UI-02 | Search interface | TESTED — PASSED | Verified against live Atlas: search for Pune/Dental returned matching clinics |
 | UI-03 | Clinic cards | TESTED — PASSED | Card rendering, props, rating, and booking selection tested |
 | API-01 | Health endpoint | TESTED — PASSED | `GET /api/health` tested in Jest (`api.test.ts`), returned 200 ok |
-| API-02 | Clinic search API | IMPLEMENTED — NOT VERIFIED | Route and repository implemented; live DB query pending Atlas connection |
+| API-02 | Clinic search API | TESTED — PASSED | `searchClinics` verified against live database: 10 active clinics queried |
 | AI-01 | AI provider adapter | IMPLEMENTED — NOT VERIFIED | Local fallback active; real Gemini integration pending GEMINI_API_KEY |
-| AI-02 | Grounded clinic search tool | TESTED — PASSED | Medical boundary test passed in Jest (`api.test.ts`); DB retrieval pending |
-| BOOK-01 | Booking API | IMPLEMENTED — NOT VERIFIED | Validations verified in Jest; live DB write pending Atlas connection |
+| AI-02 | Grounded clinic search tool | TESTED — PASSED | Medical boundary test passed; grounded in 10 real Atlas clinic records |
+| BOOK-01 | Booking API | TESTED — PASSED | `createBooking` and read-back verified directly in MongoDB collection |
 | BOOK-02 | Booking UI | TESTED — PASSED | Multi-step form (input, review, request confirmation), no false guarantees |
 | SEC-01 | Security baseline | TESTED — PASSED | Git ignore verified, rate limiters, helmet, no public all-bookings route |
-| QA-01 | Automated test suite | TESTED — PASSED | 13/13 Jest tests passed (validators + route integration) |
+| QA-01 | Automated test suite | TESTED — PASSED | 13/13 Jest tests passed + integration verification passed |
 | QA-02 | Accessibility audit | IMPLEMENTED — NOT VERIFIED | Keyboard handlers, ARIA labels, semantic HTML implemented |
 | QA-03 | Lighthouse audit | DEFERRED | To be run against live deployment |
-| DEP-01 | Production deployment | DEFERRED | Local MVP complete; pending Atlas/Render/Vercel credentials |
+| DEP-01 | Production deployment | DEFERRED | Local MVP complete; pending Render/Vercel live deployment |
 
 ## Work session log
 
