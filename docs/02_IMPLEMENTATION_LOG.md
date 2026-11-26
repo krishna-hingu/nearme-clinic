@@ -54,6 +54,34 @@
 
 ## Work session log
 
+### 2026-11-26 — Fix Backend Build Configuration for Render Deployment
+- **Editor/tool:** Antigravity (Gemini 3.8 Flash)
+- **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
+- **Starting commit:** `aebb142`
+- **Issue Investigated:** First Render deployment failed during backend TypeScript compilation with errors:
+  - `TS2584: Cannot find name 'console'`
+  - `TS2591: Cannot find name 'process', 'require', 'module', 'path', 'dns'`
+  - `TS2304: Cannot find name '__dirname'`
+  - `TS18048: 'env' is possibly 'undefined'`
+- **Root Cause Determination:**
+  1. Render's Web Service deployment executes `npm install` with `NODE_ENV=production`, which by default skips `devDependencies`. Because `typescript`, `@types/node`, `@types/express`, `@types/cors`, and `@types/express-serve-static-core` were placed in `devDependencies`, they were omitted from the build environment.
+  2. Missing `@types/node` removed standard Node globals (`console`, `process`, `require`, `__dirname`, etc.).
+  3. Missing `@types/node` prevented TypeScript's control flow analysis from recognizing `process.exit(1)` as returning `never`, causing `parsed.data` in `env.ts` to be inferred as `Env | undefined`.
+- **Changes Applied:**
+  1. `backend/package.json`: Moved `typescript`, `@types/node`, `@types/express`, `@types/cors`, and `@types/express-serve-static-core` to `dependencies`.
+  2. `backend/tsconfig.json`: Explicitly added `"types": ["node", "jest"]`, and excluded standalone scripts (`src/scripts/**/*`) and tests (`**/*.test.ts`) from the production server build.
+  3. `backend/src/config/env.ts`: Refactored to `loadEnv(): z.infer<typeof envSchema>`, which validates with Zod and throws a descriptive error if invalid, guaranteeing `export const env = loadEnv()` is strictly typed and never undefined.
+  4. `backend/src/services/aiService.ts`: Added natural narrowing check for `env.GEMINI_API_KEY` without type casting.
+  5. `backend/package-lock.json`: Synchronized dependency lockfile.
+- **Verification:**
+  - `npm run build` in `backend/`: PASS (`tsc` compiled `dist/` cleanly in 3.1s).
+  - Compiled server entrypoint test (`dist/config/env.js`): PASS (`Successfully loaded env in dist: PORT = 5000 MODEL = gemini-3.5-flash-lite`).
+  - `npx jest --forceExit` in `backend/`: PASS (17/17 tests passed).
+- **Exact Render Settings:**
+  - Root Directory: `backend` (if using monorepo root directory setting)
+  - Build Command: `npm install && npm run build` (or `npm run build`)
+  - Start Command: `npm start` (`node dist/server.js`)
+
 ### 2026-11-26 — Fix Booking Tracking Persistence
 - **Editor/tool:** Antigravity (Gemini 3.8 Flash)
 - **Operator:** Senior Full-Stack Engineer & AI Implementation Assistant
